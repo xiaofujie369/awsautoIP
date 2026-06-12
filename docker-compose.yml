@@ -1,0 +1,28 @@
+services:
+  panel:
+    build: .
+    container_name: lightsail-auto-ip-panel
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+
+  china-probe:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    container_name: lightsail-auto-ip-cn-probe
+    restart: unless-stopped
+    profiles:
+      - china-probe
+    environment:
+      PANEL_URL: ${PANEL_URL:-http://panel:8080}
+      PROBE_TOKEN: ${PROBE_TOKEN:-}
+      PROBE_NAME: ${PROBE_NAME:-china-probe}
+      PROBE_INTERVAL_SECONDS: ${PROBE_INTERVAL_SECONDS:-60}
+    depends_on:
+      - panel
+
